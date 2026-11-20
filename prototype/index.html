@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知遇相亲交友平台 · 原型导航</title>
+<style>
+  :root{
+    --brand:#e85f72; --brand-2:#ff8fa0; --brand-soft:#fff0f2;
+    --ink:#2b2f38; --muted:#7a8190; --line:#e8eaf0; --bg:#f6f7fb;
+    --ok:#2fa36b; --warn:#e8a33d; --info:#4a7fe0; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:36px 24px 64px}
+  .hero{background:linear-gradient(135deg,#e85f72,#ff9aa9);color:#fff;border-radius:20px;padding:34px 38px;box-shadow:0 12px 30px rgba(232,95,114,.22)}
+  .hero h1{font-size:30px;letter-spacing:1px;margin-bottom:8px}
+  .hero p{opacity:.92;font-size:14px;line-height:1.7;max-width:720px}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .meta span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:20px;font-size:12px}
+  .section{margin-top:32px}
+  .section h2{font-size:18px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+  .section h2::before{content:"";width:4px;height:18px;background:var(--brand);border-radius:2px}
+  .section .desc{color:var(--muted);font-size:13px;margin-bottom:16px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;transition:.18s;box-shadow:0 2px 8px rgba(30,40,70,.03)}
+  .card:hover{border-color:var(--brand-2);transform:translateY(-2px);box-shadow:0 8px 22px rgba(232,95,114,.12)}
+  .card .num{font-size:11px;color:var(--brand);font-weight:700;letter-spacing:.5px}
+  .card h3{font-size:15px;margin:6px 0 8px}
+  .card p{font-size:12px;color:var(--muted);line-height:1.6}
+  .entry{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:30px}
+  .entry a{flex:1;min-width:260px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;display:flex;align-items:center;gap:16px;transition:.18s}
+  .entry a:hover{border-color:var(--brand);box-shadow:0 8px 22px rgba(232,95,114,.1)}
+  .entry .icon{width:46px;height:46px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:20px;font-weight:700}
+  .entry strong{display:block;font-size:16px}
+  .entry small{color:var(--muted);font-size:12px}
+  .tokens{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .token{display:flex;align-items:center;gap:10px;font-size:13px}
+  .swatch{width:26px;height:26px;border-radius:8px;border:1px solid rgba(0,0,0,.06)}
+  .note{margin-top:28px;font-size:12px;color:var(--muted);line-height:1.8;background:#fff;border:1px dashed var(--line);border-radius:var(--radius);padding:16px 20px}
+  code{background:#f0f2f7;border-radius:4px;padding:1px 5px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>知遇相亲交友平台 · 交互原型</h1>
+    <p>基于《需求澄清文档 V2.1》与《接口文档》制作的产品原型。用户端按 H5 移动端 375px 设计，管理端按桌面端设计；每屏底部标注对应功能点与关键规则，供开发、测试与答辩对齐使用。</p>
+    <div class="meta">
+      <span>V1.0 · 2026-11-20</span><span>44 功能点</span><span>80 API</span><span>用户端 19 屏</span><span>管理端 10 屏</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>原型入口</h2>
+    <div class="desc">点击进入对应端，左侧（或顶部）可切换屏幕，支持通过链接锚点直达某屏。</div>
+    <div class="entry">
+      <a href="user.html"><div class="icon">H5</div><div><strong>用户端 H5 原型</strong><small>注册认证 · 资料相册 · 推荐匹配 · 聊天 · 动态 · 会员 · 活动</small></div></a>
+      <a href="admin.html"><div class="icon">AD</div><div><strong>管理端 Web 原型</strong><small>登录 · 看板 · 用户治理 · 审核 · 举报 · 运营配置 · 日志</small></div></a>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>用户端屏幕清单</h2>
+    <div class="desc">对应 <code>docs/04-PRD产品需求文档.md</code> 第 4.1 节。</div>
+    <div class="cards">
+      <a class="card" href="user.html#login"><div class="num">01 · FR-01</div><h3>登录 / 注册</h3><p>验证码登录注册、密码校验、协议确认</p></a>
+      <a class="card" href="user.html#verify"><div class="num">02 · FR-01</div><h3>实名认证</h3><p>材料提交、审核中/驳回状态与原因</p></a>
+      <a class="card" href="user.html#profile-edit"><div class="num">03 · FR-02</div><h3>编辑资料</h3><p>基础信息与完整度进度、择偶条件入口</p></a>
+      <a class="card" href="user.html#profile-detail"><div class="num">04 · FR-02</div><h3>他人资料卡</h3><p>脱敏展示、认证徽标、相册、心动/申请</p></a>
+      <a class="card" href="user.html#album"><div class="num">05 · FR-02</div><h3>相册管理</h3><p>审核状态标签、设为主图、删除</p></a>
+      <a class="card" href="user.html#privacy"><div class="num">06 · FR-02</div><h3>隐私设置</h3><p>四项开关，默认最保守</p></a>
+      <a class="card" href="user.html#discover"><div class="num">07 · FR-03</div><h3>推荐列表</h3><p>条件硬过滤、会员优先、心动入口</p></a>
+      <a class="card" href="user.html#search"><div class="num">08 · FR-03</div><h3>条件搜索</h3><p>关键词+年龄/身高/学历/城市/婚姻</p></a>
+      <a class="card" href="user.html#match"><div class="num">09 · FR-03</div><h3>匹配与心动</h3><p>匹配列表、我喜欢/喜欢我（会员权益）</p></a>
+      <a class="card" href="user.html#apply"><div class="num">10 · FR-04</div><h3>聊天申请</h3><p>收到的申请、同意/拒绝、过期状态</p></a>
+      <a class="card" href="user.html#conversations"><div class="num">11 · FR-04</div><h3>会话列表</h3><p>未读数、最后消息、拉黑标记</p></a>
+      <a class="card" href="user.html#chat"><div class="num">12 · FR-04</div><h3>聊天窗口</h3><p>WebSocket 推送、已读、系统消息</p></a>
+      <a class="card" href="user.html#moments"><div class="num">13 · FR-05</div><h3>动态流</h3><p>最新/最热、点赞评论入口</p></a>
+      <a class="card" href="user.html#my-moments"><div class="num">14 · FR-05</div><h3>我的动态</h3><p>待审/驳回状态与原因，仅作者可见</p></a>
+      <a class="card" href="user.html#member"><div class="num">15 · FR-06</div><h3>会员套餐</h3><p>套餐权益对比、mock 支付按钮</p></a>
+      <a class="card" href="user.html#orders"><div class="num">16 · FR-06</div><h3>我的订单</h3><p>待支付倒计时、支付状态</p></a>
+      <a class="card" href="user.html#visitors"><div class="num">17 · FR-06</div><h3>谁看过我</h3><p>会员明细、免费用户仅总数</p></a>
+      <a class="card" href="user.html#activity"><div class="num">18 · FR-07</div><h3>线下活动</h3><p>状态推导、报名/候补、地址可见性</p></a>
+      <a class="card" href="user.html#mine"><div class="num">19 · FR-02/06</div><h3>我的</h3><p>资料完整度、会员标识、功能入口</p></a>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>管理端屏幕清单</h2>
+    <div class="desc">对应 <code>docs/04-PRD产品需求文档.md</code> 第 4.2 节。</div>
+    <div class="cards">
+      <a class="card" href="admin.html#admin-login"><div class="num">01 · FR-08</div><h3>管理员登录</h3><p>独立 token、失败锁定提示</p></a>
+      <a class="card" href="admin.html#dashboard"><div class="num">02 · FR-08</div><h3>数据看板</h3><p>日新增、通过率、日活、心动/匹配/消息/订单</p></a>
+      <a class="card" href="admin.html#users"><div class="num">03 · FR-08</div><h3>用户管理</h3><p>检索、详情、封禁/解封/禁言</p></a>
+      <a class="card" href="admin.html#verifies"><div class="num">04 · FR-08</div><h3>认证审核</h3><p>掩码列表、详情解密与 10 秒遮罩</p></a>
+      <a class="card" href="admin.html#photos"><div class="num">05 · FR-08</div><h3>照片审核</h3><p>待审队列、通过/驳回</p></a>
+      <a class="card" href="admin.html#moments-audit"><div class="num">06 · FR-08</div><h3>动态审核</h3><p>内容预览、审核处置</p></a>
+      <a class="card" href="admin.html#reports"><div class="num">07 · FR-08</div><h3>举报工单</h3><p>证据查看、警告/删除/封禁/禁言/驳回</p></a>
+      <a class="card" href="admin.html#plans"><div class="num">08 · FR-08</div><h3>套餐配置</h3><p>上下架、排序、权益文案</p></a>
+      <a class="card" href="admin.html#activities"><div class="num">09 · FR-08</div><h3>活动配置</h3><p>增删改、时间地点变更限制</p></a>
+      <a class="card" href="admin.html#logs"><div class="num">10 · FR-08</div><h3>操作日志</h3><p>16 类事件检索，仅超管可见</p></a>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>设计基线</h2>
+    <div class="tokens">
+      <div class="token"><span class="swatch" style="background:#e85f72"></span>主色 #E85F72（品牌/主按钮）</div>
+      <div class="token"><span class="swatch" style="background:#ff8fa0"></span>辅色 #FF8FA0（会员/高亮）</div>
+      <div class="token"><span class="swatch" style="background:#fff0f2"></span>浅底 #FFF0F2（标签/选中）</div>
+      <div class="token"><span class="swatch" style="background:#2fa36b"></span>成功 #2FA36B（通过/已支付）</div>
+      <div class="token"><span class="swatch" style="background:#e8a33d"></span>警告 #E8A33D（待审/候补）</div>
+      <div class="token"><span class="swatch" style="background:#7a8190"></span>次要文字 #7A8190</div>
+    </div>
+  </div>
+
+  <div class="note">
+    说明：原型中的按钮、输入框为静态演示，不提交数据，不连接后端。<br>
+    屏幕底部的「规则提示」条标出该屏对应的功能点编号、API 与关键约束，开发时请以 <code>docs/01-需求澄清文档.md</code> 与 <code>docs/02-接口文档.md</code> 为准。<br>
+    如需变更原型，直接修改 <code>prototype/user.html</code> 或 <code>prototype/admin.html</code>，无需构建工具。
+  </div>
+</div>
+</body>
+</html>

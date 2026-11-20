@@ -1,0 +1,69 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: zhiyu-match
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/zhiyu_match?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: root
+    password: root
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 20MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.zhiyu.match.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    # 开发期打印 SQL，上线改 NoLoggingImpl
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+zhiyu:
+  # 开发模式：验证码直接返回、审核自动通过，答辩演示前可关闭
+  dev-mode: true
+  jwt:
+    secret: zhiyu-match-graduation-project-secret-key-2026-please-change
+    expire-seconds: 604800
+  audit:
+    auto-pass: true
+  upload:
+    # 本地磁盘根目录，相对启动目录；映射到 URL 前缀 /upload/
+    path: ./upload
+    url-prefix: /upload/
+    max-size: 5242880
+    max-per-day: 50
+  sms:
+    expire-seconds: 300
+    interval-seconds: 60
+  pay:
+    # 模拟支付回调验签密钥：HMAC-SHA256(orderNo + tradeNo + amount)
+    secret: zhiyu-pay-mock-secret-2026
+    order-timeout-minutes: 30
+  quota:
+    like-free: 20
+    chat-apply-free: 10
+    chat-apply-member: 50
+    moment-daily: 10

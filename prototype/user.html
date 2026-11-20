@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知遇 · 用户端 H5 原型</title>
+<style>
+  :root{--brand:#e85f72;--brand2:#ff8fa0;--soft:#fff0f2;--ink:#2b2f38;--muted:#7a8190;--line:#e8eaf0;--ok:#2fa36b;--warn:#e8a33d;--info:#4a7fe0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:#eef0f5;font-size:13px}
+  .top{height:54px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:14px}
+  .top a{color:var(--muted);font-size:12px;text-decoration:none}
+  .top b{font-size:15px;color:var(--brand)}
+  .top .spacer{flex:1}
+  .top .hint{font-size:12px;color:var(--muted)}
+  .layout{display:flex;align-items:flex-start;gap:22px;padding:22px;max-width:1200px;margin:0 auto}
+  .side{width:212px;flex:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 10px;position:sticky;top:22px;max-height:calc(100vh - 44px);overflow:auto}
+  .side h4{font-size:11px;color:#a3a9b5;letter-spacing:1px;margin:12px 8px 6px}
+  .nav-item{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:9px;font-size:12px;color:#5d6472;cursor:pointer;font-family:inherit}
+  .nav-item:hover{background:#f7f8fb}
+  .nav-item.active{background:var(--soft);color:var(--brand);font-weight:700}
+  .nav-item small{display:block;color:#a3a9b5;font-size:10px;margin-top:2px}
+  .stage{flex:1;min-width:0}
+  .stage-head{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:14px}
+  .stage-head h2{font-size:16px;margin-bottom:5px}
+  .stage-head p{font-size:12px;color:var(--muted);line-height:1.6}
+  .phone-wrap{display:flex;justify-content:center}
+  .phone{width:375px;height:748px;background:#111;border:9px solid #1e2129;border-radius:38px;overflow:hidden;box-shadow:0 18px 40px rgba(30,35,55,.25);position:relative}
+  .phone::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:18px;background:#1e2129;border-radius:0 0 14px 14px;z-index:20}
+  .screen{display:none;height:100%;overflow-y:auto;background:#f7f8fb;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+  .screen.active{display:block}
+  .appbar{height:52px;background:#fff;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:9}
+  .appbar.brand{background:linear-gradient(120deg,#e85f72,#ff9aa9);color:#fff;border:0}
+  .appbar h3{font-size:15px;font-weight:600;flex:1;text-align:center}
+  .appbar .back{width:24px;font-size:18px}
+  .appbar .right{width:24px;text-align:right;font-size:12px}
+  .body{padding:14px}
+  .box{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(40,50,70,.04)}
+  .muted{color:var(--muted)}
+  .tiny{font-size:11px}
+  .row{display:flex;align-items:center;gap:10px}
+  .between{display:flex;align-items:center;justify-content:space-between}
+  .btn{display:block;width:100%;border:0;border-radius:10px;padding:12px;background:var(--brand);color:#fff;font-size:14px;font-weight:600;text-align:center;font-family:inherit}
+  .btn.sm{padding:7px 14px;width:auto;font-size:12px;border-radius:18px}
+  .btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .btn.gray{background:#e9ebf0;color:#9aa0ac}
+  .btn.ok{background:var(--ok)}
+  .input{width:100%;border:1px solid #e3e5eb;border-radius:9px;padding:11px 12px;font-size:13px;margin-bottom:10px;background:#fff;font-family:inherit;color:var(--ink)}
+  .label{font-size:12px;color:#6f7685;margin:2px 0 6px}
+  .field{margin-bottom:12px}
+  .avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#ffd4dc,#ffb0bd);display:grid;place-items:center;color:#fff;font-weight:700;font-size:16px;flex:none}
+  .avatar.lg{width:66px;height:66px;font-size:22px}
+  .avatar.sm{width:34px;height:34px;font-size:12px}
+  .tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;background:var(--soft);color:var(--brand)}
+  .tag.ok{background:#e7f6ef;color:var(--ok)}
+  .tag.warn{background:#fff3e2;color:#c88922}
+  .tag.info{background:#eaf1ff;color:var(--info)}
+  .tag.gray{background:#f0f1f4;color:#8b91a0}
+  .chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px}
+  .chip{flex:none;padding:6px 12px;border-radius:16px;background:#fff;color:#6f7685;border:1px solid var(--line);font-size:12px}
+  .chip.on{background:var(--soft);border-color:var(--brand2);color:var(--brand);font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .photo{aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,#f3d9df,#f7e9ec);display:grid;place-items:center;color:#c88b99;font-size:11px;position:relative;overflow:hidden}
+  .photo .cap{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.45);color:#fff;font-size:9px;padding:3px 4px;text-align:center}
+  .progress{height:6px;background:#f0f1f4;border-radius:4px;overflow:hidden;margin:6px 0}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:4px}
+  .kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #f0f1f4;font-size:12px}
+  .kv:last-child{border:0}
+  .divider{height:8px;background:#f2f3f7}
+  .list-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f1f2f6}
+  .list-row:last-child{border:0}
+  .list-row .main{flex:1;min-width:0}
+  .list-row .main b{font-size:13px;font-weight:600}
+  .list-row .main p{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bubble{max-width:78%;padding:9px 12px;border-radius:12px;margin:8px 0;font-size:13px;line-height:1.5}
+  .bubble.them{background:#fff;border-top-left-radius:3px}
+  .bubble.me{background:#ffd9df;margin-left:auto;border-top-right-radius:3px}
+  .bubble.sys{background:#edf0f5;color:#868d9b;font-size:11px;text-align:center;margin:10px auto;max-width:90%}
+  .switch{width:40px;height:22px;border-radius:12px;background:#dfe2e9;position:relative;flex:none}
+  .switch i{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+  .switch.on{background:var(--brand)}
+  .switch.on i{left:20px}
+  .tabbar{position:sticky;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);height:56px;align-items:center;justify-content:space-around;z-index:8;margin-top:12px}
+  .tabbar div{text-align:center;color:#9aa0ac;font-size:10px;width:25%}
+  .tabbar div.on{color:var(--brand);font-weight:700}
+  .tabbar .ic{font-size:16px;display:block;line-height:1.4}
+  .mask{filter:blur(3px);opacity:.55}
+  .empty{text-align:center;color:var(--muted);font-size:12px;padding:30px 10px;line-height:1.8}
+  .price{font-size:22px;color:var(--brand);font-weight:700}
+  .center{text-align:center}
+  .mt{margin-top:10px}
+  .note-inline{background:#fff8e8;border:1px solid #f3e2b8;color:#9a7a35;border-radius:9px;padding:9px 11px;font-size:11px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="index.html">← 原型导航</a><b>知遇 · 用户端 H5</b>
+  <span class="spacer"></span><span class="hint">点击左侧屏幕切换 · 375px 移动端</span>
+</div>
+<div class="layout">
+  <aside class="side">
+    <h4>账号与认证</h4>
+    <button class="nav-item" data-screen="login">登录 / 注册<small>API-01-01~03</small></button>
+    <button class="nav-item" data-screen="verify">实名认证<small>API-01-07~08</small></button>
+    <h4>资料与隐私</h4>
+    <button class="nav-item" data-screen="profile-edit">编辑资料<small>API-02-02</small></button>
+    <button class="nav-item" data-screen="profile-detail">他人资料卡<small>API-02-03</small></button>
+    <button class="nav-item" data-screen="album">相册管理<small>API-02-06~08</small></button>
+    <button class="nav-item" data-screen="privacy">隐私设置<small>API-02-09~10</small></button>
+    <h4>发现与匹配</h4>
+    <button class="nav-item" data-screen="discover">推荐列表<small>API-03-01</small></button>
+    <button class="nav-item" data-screen="search">条件搜索<small>API-03-02</small></button>
+    <button class="nav-item" data-screen="match">匹配与心动<small>API-03-03~05</small></button>
+    <h4>沟通</h4>
+    <button class="nav-item" data-screen="apply">聊天申请<small>API-04-01~03</small></button>
+    <button class="nav-item" data-screen="conversations">会话列表<small>API-04-04</small></button>
+    <button class="nav-item" data-screen="chat">聊天窗口<small>API-04-05~07</small></button>
+    <h4>内容与权益</h4>
+    <button class="nav-item" data-screen="moments">动态流<small>API-05-01~02</small></button>
+    <button class="nav-item" data-screen="my-moments">我的动态<small>API-05-08</small></button>
+    <button class="nav-item" data-screen="member">会员套餐<small>API-06-01~04</small></button>
+    <button class="nav-item" data-screen="orders">我的订单<small>API-06-05~06</small></button>
+    <button class="nav-item" data-screen="visitors">谁看过我<small>API-06-07</small></button>
+    <button class="nav-item" data-screen="activity">线下活动<small>API-07-01~04</small></button>
+    <button class="nav-item" data-screen="mine">我的<small>个人中心</small></button>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-head">
+      <h2 id="screenTitle">登录 / 注册</h2>
+      <p id="screenRule"></p>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone">
+
+<!-- 01 登录 / 注册 -->
+<section class="screen" id="login">
+  <div class="appbar brand"><span class="back"></span><h3>知遇 · 让相遇更真</h3><span class="right"></span></div>
+  <div class="body">
+    <div class="center" style="padding:20px 0 14px">
+      <div style="width:62px;height:62px;border-radius:18px;background:#fff;color:var(--brand);font-size:22px;font-weight:700;display:grid;place-items:center;margin:0 auto">知遇</div>
+      <p class="muted tiny mt">实名认证 · 真实交友</p>
+    </div>
+    <div class="box">
+      <div class="chips" style="margin-bottom:14px">
+        <span class="chip on">验证码登录</span><span class="chip">密码登录</span><span class="chip">注册</span>
+      </div>
+      <div class="field"><div class="label">手机号</div><input class="input" placeholder="请输入 11 位手机号"></div>
+      <div class="field"><div class="label">验证码</div>
+        <div class="row"><input class="input" style="flex:1;margin:0" placeholder="6 位验证码"><span class="btn sm ghost">获取验证码</span></div>
+      </div>
+      <div class="field"><div class="label">密码（注册时填写，8-32 位含字母数字）</div><input class="input" type="password" placeholder="请输入密码"></div>
+      <button class="btn">登录 / 注册</button>
+      <p class="tiny muted center mt">未注册手机号验证后自动创建账号（自动登录）</p>
+    </div>
+    <p class="tiny muted center">登录即表示同意《用户协议》与《隐私政策》</p>
+  </div>
+</section>
+
+<!-- 02 实名认证 -->
+<section class="screen" id="verify">
+  <div class="appbar"><span class="back">←</span><h3>实名认证</h3><span class="right"></span></div>
+  <div class="body">
+    <div class="box">
+      <div class="between"><b>当前状态</b><span class="tag warn">审核中</span></div>
+      <p class="tiny muted mt">提交时间：2026-11-20 10:24　预计 1-3 个工作日</p>
+      <div class="note-inline mt">审核通过后自动解锁心动、聊天申请与发布动态权限；驳回可查看原因并重新提交。</div>
+    </div>
+    <div class="box">
+      <b>认证材料</b>
+      <div class="field mt"><div class="label">真实姓名</div><input class="input" value="张某某（仅审核可见）"></div>
+      <div class="field"><div class="label">身份证号（加密存储，日志脱敏）</div><input class="input" value="310101********1234"></div>
+      <div class="field"><div class="label">证件照 / 人脸照</div>
+        <div class="grid3"><div class="photo">证件照<span class="cap">审核中</span></div><div class="photo">手持照<span class="cap">审核中</span></div><div class="photo center" style="font-size:24px;color:#c88b99">+</div></div>
+      </div>
+      <button class="btn gray">材料审核中，暂不可重复提交</button>
+    </div>
+    <div class="box">
+      <b>审核结果通知</b>
+      <div class="list-row"><div class="main"><b>实名认证已通过</b><p>认证结果会以站内通知形式送达（类型 1）</p></div><span class="tag ok">示例</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 编辑资料 -->
+<section class="screen" id="profile-edit">
+  <div class="appbar"><span class="back">←</span><h3>编辑资料</h3><span class="right tiny">保存</span></div>
+  <div class="body">
+    <div class="box">
+      <div class="between"><b>资料完整度</b><span class="tag">80%</span></div>
+      <div class="progress"><i style="width:80%"></i></div>
+      <p class="tiny muted">低于 60% 不会进入推荐池</p>
+    </div>
+    <div class="box">
+      <div class="row"><div class="avatar">我</div><div><b>更换头像</b><p class="tiny muted">jpg/png/webp，单张 ≤ 5MB</p></div><span class="btn sm ghost">上传</span></div>
+    </div>
+    <div class="box">
+      <div class="grid2">
+        <div class="field"><div class="label">昵称（10）</div><input class="input" value="小雅"></div>
+        <div class="field"><div class="label">性别（10）</div><input class="input" value="女"></div>
+        <div class="field"><div class="label">生日（10）</div><input class="input" value="1996-08-12"></div>
+        <div class="field"><div class="label">身高（10）</div><input class="input" value="165 cm"></div>
+        <div class="field"><div class="label">学历（10）</div><input class="input" value="本科"></div>
+        <div class="field"><div class="label">职业（10）</div><input class="input" value="设计师"></div>
+        <div class="field"><div class="label">收入（5）</div><input class="input" value="10000-20000"></div>
+        <div class="field"><div class="label">婚姻状况（5）</div><input class="input" value="未婚"></div>
+      </div>
+      <div class="field"><div class="label">城市（10）</div><input class="input" value="上海 · 徐汇"></div>
+      <div class="field"><div class="label">自我介绍（10，敏感词过滤）</div><input class="input" value="热爱旅行和电影，期待遇见真诚的你。"></div>
+      <button class="btn">保存资料</button>
+      <p class="tiny muted center mt">性别与生日 30 天内最多修改 1 次（P2 可选约束）</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 他人资料卡 -->
+<section class="screen" id="profile-detail">
+  <div class="appbar"><span class="back">←</span><h3>资料详情</h3><span class="right">···</span></div>
+  <div class="body">
+    <div class="box">
+      <div class="row"><div class="avatar lg">雅</div><div style="flex:1"><b style="font-size:16px">小雅，30 岁</b><div class="mt"><span class="tag">已实名</span> <span class="tag info">会员</span></div></div></div>
+      <div class="mt tiny muted">上海 · 徐汇　|　165 cm　|　本科</div>
+    </div>
+    <div class="box">
+      <b>资料卡</b>
+      <div class="mt"><div class="kv"><span>职业</span><span>设计师</span></div><div class="kv"><span>收入</span><span>10000-20000</span></div><div class="kv"><span>婚姻状况</span><span>未婚</span></div><div class="kv"><span>手机号</span><span>仅匹配会话可见</span></div></div>
+    </div>
+    <div class="box">
+      <div class="between"><b>相册</b><span class="tiny muted">仅展示审核通过照片</span></div>
+      <div class="grid3 mt"><div class="photo">旅行照</div><div class="photo">日常照</div><div class="photo">宠物照</div></div>
+    </div>
+    <div class="box"><b>自我介绍</b><p class="mt muted" style="line-height:1.7">热爱旅行和电影，周末喜欢逛展和咖啡馆。期待遇见真诚、愿意好好沟通的你。</p></div>
+    <div class="note-inline">未认证用户仅能看到摘要，相册与简介隐藏；已拉黑或封禁用户不可查看。</div>
+    <div class="row mt"><button class="btn" style="flex:1">心动</button><button class="btn ghost" style="flex:1">申请聊天</button></div>
+  </div>
+</section>
+
+<!-- 05 相册管理 -->
+<section class="screen" id="album">
+  <div class="appbar"><span class="back">←</span><h3>相册管理</h3><span class="right tiny">9/9</span></div>
+  <div class="body">
+    <div class="box">
+      <div class="grid3">
+        <div class="photo">主图<span class="cap">主图 · 已通过</span></div>
+        <div class="photo">照片 2<span class="cap">已通过</span></div>
+        <div class="photo">照片 3<span class="cap">审核中</span></div>
+        <div class="photo">照片 4<span class="cap">已驳回</span></div>
+        <div class="photo">照片 5<span class="cap">已通过</span></div>
+        <div class="photo center" style="font-size:24px;color:#c88b99">+</div>
+      </div>
+      <p class="tiny muted mt">最多 9 张；未过审照片仅本人可见并提示原因；驳回主图时由剩余第一张已通过照片接替。</p>
+    </div>
+    <div class="box">
+      <b>审核说明</b>
+      <div class="list-row"><div class="main"><b>照片 4</b><p>驳回原因：画面不清晰，请更换后重新上传</p></div><span class="tag warn">已驳回</span></div>
+      <div class="list-row"><div class="main"><b>照片 3</b><p>人工审核中，通过后对外可见</p></div><span class="tag">待审</span></div>
+    </div>
+    <div class="note-inline">所有图片需先调用上传接口取得 /upload/ 前缀地址，业务接口只接受该前缀。</div>
+  </div>
+</section>
+
+<!-- 06 隐私设置 -->
+<section class="screen" id="privacy">
+  <div class="appbar"><span class="back">←</span><h3>隐私设置</h3><span class="right"></span></div>
+  <div class="body">
+    <div class="box">
+      <div class="list-row"><div class="main"><b>允许被搜索</b><p>关闭后仅退出搜索，不影响推荐</p></div><span class="switch"><i></i></span></div>
+      <div class="list-row"><div class="main"><b>手机号对匹配对象可见</b><p>仅在会话详情与匹配列表展示脱敏号 138****1234</p></div><span class="switch"><i></i></span></div>
+      <div class="list-row"><div class="main"><b>访客记录公开</b><p>关闭后不再记录新访客，已记录的不删除</p></div><span class="switch"><i></i></span></div>
+      <div class="list-row"><div class="main"><b>隐藏在线状态</b><p>默认开启，仅隐藏在线标识，不影响消息收发</p></div><span class="switch on"><i></i></span></div>
+    </div>
+    <p class="tiny muted center">设置即时生效，不影响已有会话与历史数据</p>
+  </div>
+</section>
+
+<!-- 07 推荐列表 -->
+<section class="screen" id="discover">
+  <div class="appbar brand"><span class="back"></span><h3>推荐</h3><span class="right">筛选</span></div>
+  <div class="body">
+    <div class="chips" style="margin-bottom:12px"><span class="chip on">全部</span><span class="chip">同龄</span><span class="chip">同城</span><span class="chip">本科以上</span></div>
+    <div class="box">
+      <div class="row"><div class="avatar">雅</div><div style="flex:1"><b>小雅 <span class="tag">已实名</span> <span class="tag info">会员</span></b><p class="tiny muted mt">30岁 · 165cm · 本科 · 上海</p></div></div>
+      <p class="tiny muted mt">完整度 90% · 会员优先展示</p>
+      <div class="row mt"><button class="btn sm" style="flex:1">心动</button><button class="btn sm ghost" style="flex:1">查看资料</button></div>
+    </div>
+    <div class="box">
+      <div class="row"><div class="avatar">宁</div><div style="flex:1"><b>阿宁 <span class="tag">已实名</span></b><p class="tiny muted mt">28岁 · 172cm · 硕士 · 杭州</p></div></div>
+      <p class="tiny muted mt">完整度 75% · 今日心动剩余 18 次</p>
+      <div class="row mt"><button class="btn sm" style="flex:1">心动</button><button class="btn sm ghost" style="flex:1">查看资料</button></div>
+    </div>
+    <div class="empty">已心动、已拉黑、同性、未认证与完整度低于 60% 的用户不会出现<br>暂无符合条件的人，试试放宽条件</div>
+    <div class="tabbar"><div class="on"><span class="ic">推荐</span>推荐</div><div><span class="ic">动态</span>动态</div><div><span class="ic">消息</span>消息</div><div><span class="ic">我的</span>我的</div></div>
+  </div>
+</section>
+
+<!-- 08 条件搜索 -->
+<section class="screen" id="search">
+  <div class="appbar"><span class="back">←</span><h3>条件搜索</h3><span class="right">搜索</span></div>
+  <div class="body">
+    <div class="box">
+      <input class="input" placeholder="搜索昵称（≤20 字，留空则纯条件筛选）">
+      <div class="grid2">
+        <div class="field"><div class="label">年龄区间</div><input class="input" value="25 - 35"></div>
+        <div class="field"><div class="label">身高区间</div><input class="input" value="160 - 175"></div>
+        <div class="field"><div class="label">学历</div><input class="input" value="本科"></div>
+        <div class="field"><div class="label">城市</div><input class="input" value="上海"></div>
+        <div class="field"><div class="label">婚姻状况</div><input class="input" value="未婚"></div>
+        <div class="field"><div class="label">职业</div><input class="input" value="不限"></div>
+      </div>
+    </div>
+    <div class="between" style="margin:4px 2px 10px"><b>找到 12 人</b><span class="tiny muted">关闭「允许被搜索」的用户不出现</span></div>
+    <div class="box"><div class="row"><div class="avatar sm">雅</div><div class="main" style="flex:1"><b>小雅，30 岁</b><p>本科 · 上海 · 设计师</p></div><button class="btn sm">心动</button></div></div>
+    <div class="empty">未认证用户仅返回摘要卡片，看不到相册与简介</div>
+  </div>
+</section>
+
+<!-- 09 匹配与心动 -->
+<section class="screen" id="match">
+  <div class="appbar"><span class="back">←</span><h3>匹配与心动</h3><span class="right"></span></div>
+  <div class="body">
+    <div class="chips" style="margin-bottom:12px"><span class="chip on">互相匹配 6</span><span class="chip">我喜欢 12</span><span class="chip">喜欢我 8</span></div>
+    <div class="box">
+      <div class="row"><div class="avatar">雅</div><div style="flex:1"><b>小雅 <span class="tag ok">已匹配</span></b><p class="tiny muted mt">匹配时间：2026-11-19 20:14</p></div></div>
+      <div class="row mt"><button class="btn sm" style="flex:1">去聊天</button><button class="btn sm ghost" style="flex:1">看资料</button></div>
+    </div>
+    <div class="box">
+      <div class="row"><div class="avatar">宁</div><div style="flex:1"><b>阿宁 <span class="tag">互相匹配</span></b><p class="tiny muted mt">对方已拉黑，关系保留但禁止互动</p></div><button class="btn sm gray">已屏蔽</button></div>
+    </div>
+    <div class="box center" style="padding:18px">
+      <b>喜欢我的人 · 8 人</b>
+      <div class="mask mt"><div class="row"><div class="avatar sm">?</div><div style="flex:1;text-align:left"><b>某某某</b><p class="tiny muted">30岁 · 上海</p></div></div></div>
+      <div class="note-inline mt">开通会员查看全部身份，并可一键回心动触发匹配</div>
+      <button class="btn sm mt">开通会员</button>
+    </div>
+  </div>
+</section>
+
+<!-- 10 聊天申请 -->
+<section class="screen" id="apply">
+  <div class="appbar"><span class="back">←</span><h3>聊天申请</h3><span class="right tiny">今日 3/10</span></div>
+  <div class="body">
+    <div class="chips" style="margin-bottom:12px"><span class="chip on">收到的 2</span><span class="chip">我发出的 1</span></div>
+    <div class="box">
+      <div class="row"><div class="avatar sm">宁</div><div style="flex:1"><b>阿宁</b><p class="tiny muted">2026-11-20 09:12 · 待处理</p></div><span class="tag warn">待处理</span></div>
+      <p class="mt" style="line-height:1.6">你好，看到我们都喜欢旅行，想认识一下～</p>
+      <div class="row mt"><button class="btn sm gray" style="flex:1">拒绝</button><button class="btn sm" style="flex:1">同意并开始聊天</button></div>
+      <p class="tiny muted mt">同意后招呼语将作为会话第一条消息，无需再回复一句</p>
+    </div>
+    <div class="box">
+      <div class="between"><div class="row"><div class="avatar sm">雅</div><div><b>小雅</b><p class="tiny muted">2026-11-18 14:30</p></div></div><span class="tag gray">已过期</span></div>
+      <p class="tiny muted mt">7 天未处理自动过期（状态 3）</p>
+    </div>
+    <div class="note-inline">同一对象 30 天内最多申请 3 次；会员每日上限 50 次；招呼语经敏感词过滤。</div>
+  </div>
+</section>
+
+<!-- 11 会话列表 -->
+<section class="screen" id="conversations">
+  <div class="appbar brand"><span class="back"></span><h3>消息</h3><span class="right">申请</span></div>
+  <div class="body">
+    <div class="chips" style="margin-bottom:12px"><span class="chip on">会话</span><span class="chip">通知</span></div>
+    <div class="box">
+      <div class="list-row"><div class="avatar sm">雅</div><div class="main"><b>小雅</b><p>好的，那周末一起去看展吧！</p></div><div style="text-align:right"><span class="tiny muted">10:32</span><div class="tag">3</div></div></div>
+      <div class="list-row"><div class="avatar sm">宁</div><div class="main"><b>阿宁</b><p>[图片]</p></div><div style="text-align:right"><span class="tiny muted">昨天</span></div></div>
+      <div class="list-row"><div class="avatar sm" style="background:#e9ebf0;color:#9aa0ac">注销</div><div class="main"><b>已注销用户</b><p>该用户已注销，消息保留不可发送</p></div><div style="text-align:right"><span class="tiny muted">周一</span></div></div>
+      <div class="list-row"><div class="avatar sm">峰</div><div class="main"><b>阿峰 <span class="tag gray">已拉黑</span></b><p>会话仍展示，但无法发送消息</p></div><div style="text-align:right"><span class="tiny muted">上周</span></div></div>
+    </div>
+    <div class="tabbar"><div><span class="ic">推荐</span>推荐</div><div><span class="ic">动态</span>动态</div><div class="on"><span class="ic">消息</span>消息</div><div><span class="ic">我的</span>我的</div></div>
+  </div>
+</section>
+
+<!-- 12 聊天窗口 -->
+<section class="screen" id="chat">
+  <div class="appbar"><span class="back">←</span><h3>小雅 <span class="tag ok" style="font-size:9px">在线</span></h3><span class="right">···</span></div>
+  <div class="body" style="padding-bottom:12px">
+    <div class="bubble sys">你们已匹配，打招呼内容：你好，看到我们都喜欢旅行，想认识一下～</div>
+    <div class="bubble them">你好呀，周末有空吗？</div>
+    <div class="bubble me">有的，听说周末有设计展</div>
+    <div class="bubble them">[图片] 这个展我上周去过了，很棒</div>
+    <div class="bubble sys">对方已读你的消息</div>
+    <div class="bubble me">好的，那周末一起去看展吧！</div>
+  </div>
+  <div style="position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:9px 12px;display:flex;gap:8px;align-items:center;z-index:8">
+    <span style="font-size:18px;color:#9aa0ac">+</span>
+    <input class="input" style="flex:1;margin:0" placeholder="输入消息，≤500 字">
+    <button class="btn sm">发送</button>
+  </div>
+  <div class="note-inline" style="margin:0 14px 14px">消息按 id 升序；历史接口倒序返回由前端反转；重复提交按 clientMsgId 返回原消息。</div>
+</section>
+
+<!-- 13 动态流 -->
+<section class="screen" id="moments">
+  <div class="appbar brand"><span class="back"></span><h3>动态</h3><span class="right">发布</span></div>
+  <div class="body">
+    <div class="chips" style="margin-bottom:12px"><span class="chip on">最新</span><span class="chip">最热</span></div>
+    <div class="box">
+      <div class="row"><div class="avatar sm">雅</div><div style="flex:1"><b>小雅 <span class="tag">已实名</span></b><p class="tiny muted">2 小时前 · 上海</p></div></div>
+      <p style="line-height:1.7;margin-top:10px">周末去看展啦，分享一张喜欢的作品。</p>
+      <div class="grid3 mt"><div class="photo">作品 1</div><div class="photo">作品 2</div></div>
+      <div class="row tiny muted mt"><span>赞 24</span><span>评论 6</span><span style="flex:1"></span><span>点赞</span><span>评论</span></div>
+    </div>
+    <div class="box">
+      <div class="row"><div class="avatar sm">宁</div><div style="flex:1"><b>阿宁</b><p class="tiny muted">昨天 18:20 · 杭州</p></div></div>
+      <p style="line-height:1.7;margin-top:10px">跑步打卡第 30 天，坚持真的会有收获。</p>
+      <div class="row tiny muted mt"><span>赞 18</span><span>评论 3</span></div>
+    </div>
+    <p class="tiny muted center">仅展示审核通过内容；已拉黑作者与封禁用户的动态不展示</p>
+    <div class="tabbar"><div><span class="ic">推荐</span>推荐</div><div class="on"><span class="ic">动态</span>动态</div><div><span class="ic">消息</span>消息</div><div><span class="ic">我的</span>我的</div></div>
+  </div>
+</section>
+
+<!-- 14 我的动态 -->
+<section class="screen" id="my-moments">
+  <div class="appbar"><span class="back">←</span><h3>我的动态</h3><span class="right">发布</span></div>
+  <div class="body">
+    <div class="chips" style="margin-bottom:12px"><span class="chip on">全部</span><span class="chip">待审</span><span class="chip">通过</span><span class="chip">驳回</span></div>
+    <div class="box">
+      <div class="between"><b>2026-11-20 09:40</b><span class="tag warn">待审核</span></div>
+      <p class="mt muted">新发布的动态，正在等待人工审核，仅你本人可见。</p>
+      <p class="tiny muted mt">赞 0 · 评论 0</p>
+    </div>
+    <div class="box">
+      <div class="between"><b>2026-11-18 21:15</b><span class="tag ok">已通过</span></div>
+      <p class="mt muted">周末去看展啦，分享一张喜欢的作品。</p>
+      <p class="tiny muted mt">赞 24 · 评论 6</p>
+    </div>
+    <div class="box">
+      <div class="between"><b>2026-11-15 16:02</b><span class="tag gray">已驳回</span></div>
+      <p class="mt muted">含敏感词内容示例</p>
+      <div class="note-inline mt">驳回原因：内容包含违规词汇，请修改后重新发布。本期不支持编辑，仅可删除后重发。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 会员套餐 -->
+<section class="screen" id="member">
+  <div class="appbar"><span class="back">←</span><h3>会员中心</h3><span class="right"></span></div>
+  <div class="body">
+    <div class="box" style="background:linear-gradient(120deg,#3a3f4d,#5b6172);color:#fff">
+      <b>当前身份：普通用户</b>
+      <p class="tiny mt" style="opacity:.8">开通会员，让相遇更高效</p>
+    </div>
+    <div class="box">
+      <b>会员权益</b>
+      <div class="mt tiny muted" style="line-height:2">
+        01 谁看过我明细　02 喜欢我的人明细<br>
+        03 每日心动 20 → 100 次　04 每日申请 10 → 50 次<br>
+        05 推荐优先展示　06 专属会员标识
+      </div>
+    </div>
+    <div class="box">
+      <div class="between"><b>月卡</b><span class="price">￥19.9</span></div><p class="tiny muted">30 天 · 原价 ￥29.9</p>
+    </div>
+    <div class="box" style="border:1px solid var(--brand2)">
+      <div class="between"><b>年卡 <span class="tag">推荐</span></b><span class="price">￥168</span></div><p class="tiny muted">365 天 · 原价 ￥299</p>
+    </div>
+    <button class="btn">立即开通（mock 支付）</button>
+    <p class="tiny muted center mt">价格单位为分由后端返回；权益文案后台可配置；续费从当前到期时间与今天较晚者开始</p>
+  </div>
+</section>
+
+<!-- 16 我的订单 -->
+<section class="screen" id="orders">
+  <div class="appbar"><span class="back">←</span><h3>我的订单</h3><span class="right"></span></div>
+  <div class="body">
+    <div class="chips" style="margin-bottom:12px"><span class="chip on">全部</span><span class="chip">待支付</span><span class="chip">已支付</span><span class="chip">已关闭</span></div>
+    <div class="box">
+      <div class="between"><b>订单 ZY202611200001</b><span class="tag warn">待支付</span></div>
+      <p class="tiny muted mt">年卡 · ￥168.00 · 2026-11-20 10:30 创建</p>
+      <p class="tiny" style="color:var(--brand)">剩余支付时间 28:42（30 分钟超时自动关闭）</p>
+      <div class="row mt"><button class="btn sm" style="flex:1">模拟支付</button><button class="btn sm ghost" style="flex:1">取消订单</button></div>
+    </div>
+    <div class="box">
+      <div class="between"><b>订单 ZY202611150006</b><span class="tag ok">已支付</span></div>
+      <p class="tiny muted mt">月卡 · ￥19.90 · 支付时间 2026-11-15 18:22</p>
+    </div>
+    <div class="note-inline">回调按 orderNo+tradeNo 幂等；金额单位为分；重复回调不重复延长有效期。</div>
+  </div>
+</section>
+
+<!-- 17 谁看过我 -->
+<section class="screen" id="visitors">
+  <div class="appbar"><span class="back">←</span><h3>谁看过我</h3><span class="right"></span></div>
+  <div class="body">
+    <div class="box">
+      <div class="row"><div class="avatar">会</div><div style="flex:1"><b>会员有效期内</b><p class="tiny muted">截止 2027-11-20 · 可查看 90 天内访客明细</p></div><span class="tag info">会员</span></div>
+    </div>
+    <div class="box">
+      <div class="list-row"><div class="avatar sm">雅</div><div class="main"><b>小雅</b><p>浏览 4 次 · 最近 2026-11-20 10:12</p></div><button class="btn sm ghost">看资料</button></div>
+      <div class="list-row"><div class="avatar sm">宁</div><div class="main"><b>阿宁</b><p>浏览 2 次 · 最近 2026-11-19 21:40</p></div><button class="btn sm ghost">看资料</button></div>
+      <div class="list-row"><div class="avatar sm">峰</div><div class="main"><b>阿峰</b><p>浏览 1 次 · 最近 2026-11-18 09:05</p></div><button class="btn sm ghost">看资料</button></div>
+    </div>
+    <div class="note-inline">同一访客每天仅 1 条记录，重复浏览累加次数；已拉黑访客不展示；非会员仅显示总数。</div>
+  </div>
+</section>
+
+<!-- 18 线下活动 -->
+<section class="screen" id="activity">
+  <div class="appbar"><span class="back">←</span><h3>线下活动</h3><span class="right"></span></div>
+  <div class="body">
+    <div class="box">
+      <div style="height:92px;border-radius:9px;background:linear-gradient(135deg,#ffd9df,#ffeaf0);display:grid;place-items:center;color:#c88b99">活动封面</div>
+      <div class="between mt"><b>周末城市单身沙龙</b><span class="tag ok">进行中</span></div>
+      <p class="tiny muted mt">11月21日 14:00 · 上海 · 徐汇（报名后显示详细地址）</p>
+      <p class="tiny muted">已报名 36 / 40 人 · 免费</p>
+      <button class="btn sm mt">立即报名</button>
+    </div>
+    <div class="box">
+      <div style="height:92px;border-radius:9px;background:linear-gradient(135deg,#e6eeff,#f0f5ff);display:grid;place-items:center;color:#8ba3d4">活动封面</div>
+      <div class="between mt"><b>读书交友下午茶</b><span class="tag warn">未开始</span></div>
+      <p class="tiny muted mt">11月28日 15:00 · 上海 · 静安 · 已报名 40 / 40 人</p>
+      <button class="btn sm mt ghost">进入候补（第 3 位）</button>
+    </div>
+    <div class="box">
+      <div class="between"><b>秋日徒步联谊</b><span class="tag gray">已结束</span></div>
+      <p class="tiny muted mt">10月26日 · 报名已截止，仅可查看详情</p>
+      <button class="btn sm gray mt">已结束</button>
+    </div>
+    <div class="note-inline">活动状态由时间与 start_time/end_time 推导，不落库；报名截止 = 开始时间；取消后候补第一人自动转正。</div>
+  </div>
+</section>
+
+<!-- 19 我的 -->
+<section class="screen" id="mine">
+  <div class="appbar brand"><span class="back"></span><h3>我的</h3><span class="right">设置</span></div>
+  <div class="body">
+    <div class="box">
+      <div class="row"><div class="avatar lg">我</div><div style="flex:1"><b style="font-size:16px">小雅，30 岁</b><div class="mt"><span class="tag">已实名</span> <span class="tag info">会员</span></div><p class="tiny muted mt">手机号 138****1234</p></div></div>
+      <div class="mt"><div class="between tiny"><span class="muted">资料完整度</span><span>80%</span></div><div class="progress"><i style="width:80%"></i></div></div>
+    </div>
+    <div class="box">
+      <div class="grid3" style="gap:14px;text-align:center">
+        <div><div style="font-size:18px;color:var(--brand);font-weight:700">6</div><p class="tiny muted">匹配</p></div>
+        <div><div style="font-size:18px;color:var(--brand);font-weight:700">12</div><p class="tiny muted">心动</p></div>
+        <div><div style="font-size:18px;color:var(--brand);font-weight:700">8</div><p class="tiny muted">访客</p></div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="list-row"><div class="main"><b>编辑资料</b><p>基础信息、择偶条件</p></div><span class="muted">›</span></div>
+      <div class="list-row"><div class="main"><b>相册管理</b><p>9 张照片 · 1 张待审</p></div><span class="muted">›</span></div>
+      <div class="list-row"><div class="main"><b>隐私设置</b><p>搜索、手机号、访客、在线状态</p></div><span class="muted">›</span></div>
+      <div class="list-row"><div class="main"><b>会员中心</b><p>权益与套餐</p></div><span class="muted">›</span></div>
+      <div class="list-row"><div class="main"><b>我的订单</b><p>购买记录</p></div><span class="muted">›</span></div>
+      <div class="list-row"><div class="main"><b>我的动态</b><p>含待审与驳回内容</p></div><span class="muted">›</span></div>
+      <div class="list-row"><div class="main"><b>线下活动</b><p>报名与候补</p></div><span class="muted">›</span></div>
+      <div class="list-row"><div class="main"><b>账号与安全</b><p>改密、注销</p></div><span class="muted">›</span></div>
+    </div>
+    <div class="tabbar"><div><span class="ic">推荐</span>推荐</div><div><span class="ic">动态</span>动态</div><div><span class="ic">消息</span>消息</div><div class="on"><span class="ic">我的</span>我的</div></div>
+  </div>
+</section>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var meta = {
+    login:["登录 / 注册","FR-01-01~03 · API-01-01~03 · G-01 匿名接口；手机号正则校验；验证码 5 分钟有效；密码 BCrypt 加密；注册成功直接签发 token。"],
+    verify:["实名认证","FR-01-04~05 · API-01-07~08 · C-09 身份证 AES 加密落库；审核中禁止重复提交；驳回原因必填且可重新提交；通过后立即解锁心动与聊天。"],
+    "profile-edit":["编辑资料","FR-02-01 · API-02-02 · 完整度权重固定；低于 60% 不进推荐池；年龄 18-100、身高 130-230；昵称与简介敏感词过滤。"],
+    "profile-detail":["他人资料卡","FR-02-03 · API-02-03 · 不返回手机号/真实姓名/身份证；相册仅过审；未认证仅摘要；访问写入 t_profile_visit（同访客同日唯一）。"],
+    album:["相册管理","FR-02-05 · API-02-06~08 · ≤9 张；主图唯一；审核不通过仅本人可见；驳回主图由剩余第一张已通过照片接替。"],
+    privacy:["隐私设置","FR-02-06 · API-02-09~10 · 四项开关默认最保守；关闭搜索仅退出搜索不影响推荐；showPhone 仅在会话/匹配详情生效；hideOnline 默认 true。"],
+    discover:["推荐列表","FR-03-01 · API-03-01 · 异性 + 完整度≥60 + 未心动 + 未拉黑；择偶条件硬过滤，query 同名字段覆盖；排序：会员优先→完整度→userId 降序。"],
+    search:["条件搜索","FR-03-02 · API-03-02 · 关键词≤20 字；排除自己/拉黑/封禁/关闭搜索用户；未认证仅摘要卡片。"],
+    match:["匹配与心动","FR-03-03~05 · API-03-03~05 · 互心动生成 (min,max) 唯一匹配；免费心动 20/日、会员 100；「喜欢我的人」明细为会员权益；回心动触发匹配。"],
+    apply:["聊天申请","FR-04-01~02 · API-04-01~03 · 免费 10/日、会员 50；同一对象 30 天最多 3 次；7 天未处理置过期；同意时招呼语作为首条普通消息。"],
+    conversations:["会话列表","FR-04-03 · API-04-04 · 按最后消息时间倒序；未读数=对方发且未读；拉黑会话仍展示但禁止发送；注销用户显示占位。"],
+    chat:["聊天窗口","FR-04-04~05 · API-04-05~07/WS · clientMsgId 幂等；按 id 升序；历史倒序返回前端反转；系统消息仅后端业务事件插入；在线 1s 内推送。"],
+    moments:["动态流","FR-05-01~02 · API-05-01~02 · 仅过审内容；最新/最热排序（热度=赞×2+评论×3+时间衰减）；禁言用户不可互动。"],
+    "my-moments":["我的动态","FR-05-04 · API-05-08 · 含待审/驳回状态；驳回原因可见；未过审仅作者可见；本期不支持编辑，删除后重发。"],
+    member:["会员套餐","FR-06-01~03 · API-06-01~04 · 仅上架套餐按 sort 展示；权益文案后台配置；mock 支付；续费从 max(当前到期,今天) 起算。"],
+    orders:["我的订单","FR-06-02/04 · API-06-02~06 · 订单 30 分钟超时；金额单位为分；HMAC-SHA256 验签；回调幂等不重复加时长；仅本人可见。"],
+    visitors:["谁看过我","FR-06-05 · API-06-07 · 会员实时判定 member_expire_at>now；90 天内同访客按日聚合；非会员仅总数；排除拉黑访客。"],
+    activity:["线下活动","FR-07-01~02 · API-07-01~04 · 状态由时间推导不落库；详细地址报名后可见；防超卖；候补自动递补；开始后不可报名/取消。"],
+    mine:["我的","FR-02/FR-06 · 资料完整度与会员状态聚合展示；功能入口汇总；手机号脱敏 138****1234。"]
+  };
+  function show(id){
+    if(!meta[id]) id = "login";
+    document.querySelectorAll(".screen").forEach(function(s){ s.classList.toggle("active", s.id === id); });
+    document.querySelectorAll(".nav-item").forEach(function(b){ b.classList.toggle("active", b.dataset.screen === id); });
+    document.getElementById("screenTitle").textContent = meta[id][0];
+    document.getElementById("screenRule").textContent = meta[id][1];
+    if(location.hash.slice(1) !== id) history.replaceState(null,"","#"+id);
+  }
+  document.querySelectorAll(".nav-item").forEach(function(b){
+    b.addEventListener("click", function(){ show(b.dataset.screen); });
+  });
+  window.addEventListener("hashchange", function(){ show(location.hash.slice(1)); });
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

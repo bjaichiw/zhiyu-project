@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知遇 · 管理端 Web 原型</title>
+<style>
+  :root{--brand:#e85f72;--soft:#fff0f2;--ink:#2b2f38;--muted:#7a8190;--line:#e8eaf0;--ok:#2fa36b;--warn:#e8a33d;--info:#4a7fe0;--side:#242936}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:#f4f5f9;font-size:13px}
+  .layout{display:flex;min-height:100vh}
+  .side{width:212px;background:var(--side);color:#cfd3dc;flex:none;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0}
+  .logo{height:60px;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .logo b{font-size:16px;color:#fff}
+  .logo span{width:28px;height:28px;border-radius:8px;background:var(--brand);display:grid;place-items:center;font-size:11px;color:#fff}
+  .side nav{padding:12px 10px;overflow:auto;flex:1}
+  .side h4{font-size:10px;letter-spacing:1px;color:#6f7788;margin:14px 10px 6px}
+  .nav-item{display:block;width:100%;border:0;background:transparent;color:#b8bec9;text-align:left;padding:9px 11px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;margin-bottom:2px}
+  .nav-item:hover{background:rgba(255,255,255,.06)}
+  .nav-item.active{background:var(--brand);color:#fff;font-weight:600}
+  .side .foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#7f8796}
+  .main{flex:1;margin-left:212px;min-width:0}
+  .topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:14px;position:sticky;top:0;z-index:9}
+  .topbar a{font-size:12px;color:var(--muted);text-decoration:none}
+  .topbar b{font-size:15px}
+  .topbar .spacer{flex:1}
+  .topbar .admin{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .topbar .admin i{width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-style:normal;font-weight:700}
+  .page{display:none;padding:22px 24px 40px}
+  .page.active{display:block}
+  .page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .page-head h2{font-size:19px}
+  .page-head p{font-size:12px;color:var(--muted);margin-top:4px}
+  .rule{background:#fff8e8;border:1px solid #f3e2b8;color:#9a7a35;border-radius:10px;padding:10px 14px;font-size:11px;line-height:1.7;margin-bottom:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px rgba(30,40,70,.03)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+  .kpi span{font-size:12px;color:var(--muted)}
+  .kpi b{display:block;font-size:26px;margin:6px 0 2px}
+  .kpi small{color:var(--ok);font-size:11px}
+  .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;color:var(--muted);font-weight:500;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:11px 8px;border-bottom:1px solid #f1f2f6;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .tag{display:inline-block;font-size:10px;padding:3px 8px;border-radius:10px;background:var(--soft);color:var(--brand)}
+  .tag.ok{background:#e7f6ef;color:var(--ok)}.tag.warn{background:#fff3e2;color:#c88922}.tag.gray{background:#f0f1f4;color:#8b91a0}.tag.info{background:#eaf1ff;color:var(--info)}
+  .btn{border:0;border-radius:8px;padding:7px 13px;background:var(--brand);color:#fff;font-size:12px;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .btn.gray{background:#eef0f5;color:#6f7685}
+  .btn.ok{background:var(--ok)}
+  .btn.sm{padding:4px 9px;font-size:11px}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .input{border:1px solid #dfe2e9;border-radius:8px;padding:8px 11px;font-size:12px;font-family:inherit;min-width:150px}
+  select.input{min-width:120px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ffd4dc,#ffb0bd);color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:700;margin-right:8px;vertical-align:middle}
+  .bar-row{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:11px}
+  .bar-row span{width:58px;color:var(--muted)}
+  .bar-row i{height:12px;border-radius:3px;background:linear-gradient(90deg,var(--brand),var(--brand2));display:block}
+  .photos{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .photo{aspect-ratio:1;border-radius:9px;background:linear-gradient(135deg,#f3d9df,#f7e9ec);display:grid;place-items:center;color:#c88b99;font-size:11px;position:relative}
+  .photo .cap{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.9);border-radius:6px;padding:2px 6px;font-size:10px;color:#6f7685}
+  .photo .ops{position:absolute;bottom:8px;left:0;right:0;display:flex;gap:6px;justify-content:center}
+  .drawer{position:fixed;right:0;top:0;bottom:0;width:430px;background:#fff;box-shadow:-8px 0 30px rgba(30,40,70,.12);z-index:20;padding:22px;overflow:auto;display:none}
+  .drawer.open{display:block}
+  .drawer h3{font-size:16px;margin-bottom:14px;display:flex;justify-content:space-between}
+  .drawer .close{cursor:pointer;color:var(--muted)}
+  .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #eef0f4;font-size:12px}
+  .sensitive{background:#fff4e5;padding:2px 6px;border-radius:4px;color:#a86f18;letter-spacing:1px}
+  .login-page{display:none;min-height:100vh;place-items:center;background:linear-gradient(135deg,#fdf1f3,#eef2fb)}
+  .login-page.active{display:grid}
+  .login-card{width:380px;background:#fff;border-radius:18px;box-shadow:0 16px 40px rgba(40,50,80,.12);padding:34px}
+  .login-card h1{font-size:22px;color:var(--brand);text-align:center;margin-bottom:6px}
+  .login-card p{text-align:center;color:var(--muted);font-size:12px;margin-bottom:24px}
+  .login-card input{width:100%;border:1px solid #dfe2e9;border-radius:9px;padding:11px 12px;margin-bottom:12px;font-family:inherit;font-size:13px}
+  .login-card button{width:100%;border:0;border-radius:9px;padding:12px;background:var(--brand);color:#fff;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+  .hint{font-size:11px;color:var(--muted);line-height:1.7;margin-top:14px}
+  .muted{color:var(--muted)}
+  .mt{margin-top:12px}
+</style>
+</head>
+<body>
+<div id="loginPage" class="login-page">
+  <div class="login-card">
+    <h1>知遇 · 管理后台</h1><p>仅管理员可登录，与用户端账号体系隔离</p>
+    <input placeholder="管理员账号"><input type="password" placeholder="密码">
+    <button onclick="showPage('dashboard')">登录</button>
+    <div class="hint">· 后台 token 有效期 2 小时，用户 token 不可混用<br>· 连续错误 5 次锁定 30 分钟<br>· 本期管理员通过初始化 SQL 预置，不开放注册</div>
+  </div>
+</div>
+
+<div class="layout" id="console">
+  <aside class="side">
+    <div class="logo"><span>知遇</span><b>管理后台</b></div>
+    <nav>
+      <h4>概览</h4>
+      <button class="nav-item" data-screen="dashboard">数据统计看板</button>
+      <h4>用户与治理</h4>
+      <button class="nav-item" data-screen="users">用户管理</button>
+      <button class="nav-item" data-screen="verifies">认证审核</button>
+      <button class="nav-item" data-screen="photos">照片审核</button>
+      <button class="nav-item" data-screen="moments-audit">动态审核</button>
+      <button class="nav-item" data-screen="reports">举报工单</button>
+      <h4>运营配置</h4>
+      <button class="nav-item" data-screen="plans">会员套餐</button>
+      <button class="nav-item" data-screen="activities">线下活动</button>
+      <h4>审计</h4>
+      <button class="nav-item" data-screen="logs">操作日志</button>
+      <h4>其他</h4>
+      <button class="nav-item" data-screen="admin-login">登录页</button>
+    </nav>
+    <div class="foot">知遇 V1.0 · 2026-11-20<br>运营 / 超管 双角色</div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <a href="index.html">← 原型导航</a><b id="crumb">数据统计看板</b>
+      <span class="spacer"></span>
+      <div class="admin"><i>管</i> 管理员 · 超管</div>
+    </div>
+
+<!-- 看板 -->
+<section class="page" id="dashboard">
+  <div class="page-head"><div><h2>数据统计看板</h2><p>时间范围：2026-11-14 ~ 2026-11-20 · 粒度：按天</p></div>
+    <div><input class="input" type="date" value="2026-11-14"><input class="input" type="date" value="2026-11-20"><button class="btn">查询</button><button class="btn ghost">导出 CSV</button></div>
+  </div>
+  <div class="rule">FR-08-06 · API-08-18 · 口径：日活=当天有登录或消息行为的去重用户；认证通过率=通过/(通过+驳回)，分母 0 返 0 保留 1 位小数；范围超过 90 天返回 400。</div>
+  <div class="kpis">
+    <div class="kpi"><span>日新增用户</span><b>128</b><small>较昨日 +12%</small></div>
+    <div class="kpi"><span>认证通过率</span><b>82.4%</b><small>区间内已审 85 人</small></div>
+    <div class="kpi"><span>日活用户</span><b>1,036</b><small>登录或发消息去重</small></div>
+    <div class="kpi"><span>新增匹配</span><b>246</b><small>互心动生成</small></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>心动数</span><b>1,842</b><small>免费 20 / 会员 100</small></div>
+    <div class="kpi"><span>消息数</span><b>8,931</b><small>P95 ≤ 200ms</small></div>
+    <div class="kpi"><span>会员订单</span><b>36</b><small>金额合计 ￥2,438.40</small></div>
+    <div class="kpi"><span>待处理举报</span><b>7</b><small style="color:var(--warn)">需及时处置</small></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><b>核心趋势（示意）</b>
+      <div class="bar-row"><span>11-14</span><i style="width:62%"></i></div>
+      <div class="bar-row"><span>11-15</span><i style="width:71%"></i></div>
+      <div class="bar-row"><span>11-16</span><i style="width:55%"></i></div>
+      <div class="bar-row"><span>11-17</span><i style="width:83%"></i></div>
+      <div class="bar-row"><span>11-18</span><i style="width:76%"></i></div>
+      <div class="bar-row"><span>11-19</span><i style="width:91%"></i></div>
+      <div class="bar-row"><span>11-20</span><i style="width:68%"></i></div>
+    </div>
+    <div class="card"><b>运营摘要</b>
+      <div class="kv"><span>推荐请求量</span><span>4,218 次</span></div>
+      <div class="kv"><span>聊天申请同意率</span><span>63.5%</span></div>
+      <div class="kv"><span>动态发布量</span><span>512 条</span></div>
+      <div class="kv"><span>活动报名数</span><span>76 人</span></div>
+      <div class="kv"><span>系统公告</span><span>2 条</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 用户管理 -->
+<section class="page" id="users">
+  <div class="page-head"><div><h2>用户管理</h2><p>检索、查看资料、封禁/解封/禁言</p></div></div>
+  <div class="rule">FR-08-02 · API-08-02~03 · 封禁后主动删除状态缓存（TTL 60s），用户下一次请求立即 403；禁言仅限制发布/评论/点赞，不影响登录与聊天；封禁原因必填。</div>
+  <div class="card">
+    <div class="toolbar"><input class="input" placeholder="手机号 / 昵称"><select class="input"><option>认证状态：全部</option><option>未认证</option><option>审核中</option><option>已通过</option><option>已驳回</option></select><input class="input" type="date"><button class="btn">搜索</button></div>
+    <table><thead><tr><th>用户</th><th>手机号</th><th>认证</th><th>会员</th><th>状态</th><th>最近登录</th><th>操作</th></tr></thead><tbody>
+      <tr><td><span class="avatar">雅</span>小雅</td><td>138****1234</td><td><span class="tag ok">已通过</span></td><td><span class="tag info">会员</span></td><td><span class="tag ok">正常</span></td><td>2026-11-20 10:12</td><td><button class="btn sm" onclick="openDrawer('userDrawer')">详情</button> <button class="btn sm gray">封禁</button> <button class="btn sm ghost">禁言</button></td></tr>
+      <tr><td><span class="avatar">宁</span>阿宁</td><td>139****5678</td><td><span class="tag ok">已通过</span></td><td>—</td><td><span class="tag ok">正常</span></td><td>2026-11-19 21:40</td><td><button class="btn sm">详情</button> <button class="btn sm gray">封禁</button></td></tr>
+      <tr><td><span class="avatar">峰</span>阿峰</td><td>137****9012</td><td><span class="tag warn">审核中</span></td><td>—</td><td><span class="tag gray">已封禁</span></td><td>2026-11-17 09:05</td><td><button class="btn sm">详情</button> <button class="btn sm ok">解封</button></td></tr>
+      <tr><td><span class="avatar">随</span>随机用户</td><td>136****3456</td><td><span class="tag gray">未认证</span></td><td>—</td><td><span class="tag warn">禁言中</span></td><td>2026-11-16 14:22</td><td><button class="btn sm">详情</button> <button class="btn sm ghost">解除禁言</button></td></tr>
+    </tbody></table>
+  </div>
+  <div class="drawer" id="userDrawer">
+    <h3>用户详情 <span class="close" onclick="closeDrawers()">×</span></h3>
+    <div class="kv"><span>用户 ID</span><span>10086</span></div><div class="kv"><span>昵称</span><span>小雅</span></div>
+    <div class="kv"><span>资料完整度</span><span>90%</span></div><div class="kv"><span>认证状态</span><span>已通过（verify_status=2）</span></div>
+    <div class="kv"><span>会员到期</span><span>2027-11-20 10:30</span></div><div class="kv"><span>账号状态</span><span>正常（status=0）</span></div>
+    <div class="kv"><span>tokenVersion</span><span>3</span></div>
+    <div class="mt"><b>作为被举报方的工单</b><div class="kv"><span>R-20261112-003</span><span>骚扰 · 已警告</span></div><div class="kv"><span>R-20261108-011</span><span>虚假资料 · 已驳回</span></div></div>
+    <div class="mt"><div class="toolbar"><input class="input" placeholder="处置原因（≤100 字，必填）" style="width:100%"></div><div class="toolbar"><button class="btn gray">封禁</button><button class="btn ghost">禁言 7 天</button><button class="btn ok">解封 / 解除禁言</button></div></div>
+  </div>
+</section>
+
+<!-- 认证审核 -->
+<section class="page" id="verifies">
+  <div class="page-head"><div><h2>认证审核</h2><p>待审列表按提交时间正序，身份证仅显示掩码</p></div></div>
+  <div class="rule">FR-08-03 · API-08-04~05/20 · 列表只显示掩码；详情接口解密身份证并写 verify_view 审计；前端展示 10 秒后自动遮罩；驳回原因必填 ≤100 字；通过后立即解锁用户功能。</div>
+  <div class="card">
+    <div class="toolbar"><select class="input"><option>状态：待审核</option><option>已通过</option><option>已驳回</option></select><button class="btn">查询</button></div>
+    <table><thead><tr><th>记录 ID</th><th>用户</th><th>真实姓名</th><th>身份证</th><th>提交时间</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      <tr><td>V-1024</td><td>小雅</td><td>张某某</td><td>310101********1234</td><td>2026-11-20 09:02</td><td><span class="tag warn">待审核</span></td><td><button class="btn sm" onclick="openDrawer('verifyDrawer')">查看详情</button></td></tr>
+      <tr><td>V-1023</td><td>阿宁</td><td>李某某</td><td>330106********0018</td><td>2026-11-20 08:41</td><td><span class="tag warn">待审核</span></td><td><button class="btn sm">查看详情</button></td></tr>
+      <tr><td>V-1022</td><td>阿峰</td><td>王某某</td><td>310104********3321</td><td>2026-11-19 18:20</td><td><span class="tag gray">已驳回</span></td><td><button class="btn sm ghost">查看记录</button></td></tr>
+    </tbody></table>
+  </div>
+  <div class="drawer" id="verifyDrawer">
+    <h3>认证详情 V-1024 <span class="close" onclick="closeDrawers()">×</span></h3>
+    <div class="kv"><span>真实姓名</span><span>张某某</span></div>
+    <div class="kv"><span>身份证号</span><span class="sensitive">310101199608121234</span></div>
+    <div class="kv"><span>提交时间</span><span>2026-11-20 09:02</span></div>
+    <div class="kv"><span>证件照</span><span>预览占位（本系统上传 URL）</span></div>
+    <div class="note" style="background:#fff4e5;border-color:#f3dcb0;color:#9a6a1e">敏感信息：本次查看已记录审计日志（verify_view）；明文展示 10 秒后自动遮罩；页面带水印。同一身份证被 3 个及以上账号使用时标记可疑（P2）。</div>
+    <div class="mt"><input class="input" placeholder="驳回原因（驳回时必填，≤100 字）" style="width:100%"></div>
+    <div class="toolbar mt"><button class="btn ok">通过</button><button class="btn gray">驳回</button></div>
+  </div>
+</section>
+
+<!-- 照片审核 -->
+<section class="page" id="photos">
+  <div class="page-head"><div><h2>照片审核</h2><p>待审相册照片队列 · 人工审核</p></div></div>
+  <div class="rule">FR-08-04 · API-08-21~22 · 未过审照片仅作者可见；驳回必填原因并通知作者；驳回主图时主图位空置，由剩余第一张已通过照片接替；审核重复提交返回 409。</div>
+  <div class="card"><div class="toolbar"><b>待审照片（6）</b><span class="muted">本期人工审核，不接入第三方内容安全检测</span></div>
+    <div class="photos">
+      <div class="photo">用户照片<span class="cap">小雅 · 09:12</span><div class="ops"><button class="btn sm ok">通过</button><button class="btn sm gray">驳回</button></div></div>
+      <div class="photo">用户照片<span class="cap">阿宁 · 08:55</span><div class="ops"><button class="btn sm ok">通过</button><button class="btn sm gray">驳回</button></div></div>
+      <div class="photo">用户照片<span class="cap">用户 1023 · 08:40</span><div class="ops"><button class="btn sm ok">通过</button><button class="btn sm gray">驳回</button></div></div>
+      <div class="photo">用户照片<span class="cap">用户 1022 · 昨天</span><div class="ops"><button class="btn sm ok">通过</button><button class="btn sm gray">驳回</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 动态审核 -->
+<section class="page" id="moments-audit">
+  <div class="page-head"><div><h2>动态审核</h2><p>敏感词命中的动态转人工审核</p></div></div>
+  <div class="rule">FR-08-04 · API-08-06~07 · 动态先审后发；未过审仅作者本人可见；驳回必填原因；所有处置写审计日志；禁言用户发布/评论/点赞均 403。</div>
+  <div class="card">
+    <table><thead><tr><th>动态 ID</th><th>作者</th><th>内容摘要</th><th>命中规则</th><th>提交时间</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      <tr><td>M-2081</td><td>用户 1025</td><td>含敏感词的动态内容示意……</td><td>敏感词命中</td><td>2026-11-20 10:02</td><td><span class="tag warn">待审核</span></td><td><button class="btn sm ok">通过</button> <button class="btn sm gray">驳回</button></td></tr>
+      <tr><td>M-2080</td><td>用户 1011</td><td>周末徒步，分享几张照片</td><td>图片待人工复核</td><td>2026-11-20 09:30</td><td><span class="tag warn">待审核</span></td><td><button class="btn sm ok">通过</button> <button class="btn sm gray">驳回</button></td></tr>
+      <tr><td>M-2079</td><td>用户 1008</td><td>日常分享内容</td><td>—</td><td>2026-11-19 20:14</td><td><span class="tag ok">已通过</span></td><td><button class="btn sm ghost">查看</button></td></tr>
+      <tr><td>M-2078</td><td>用户 1004</td><td>违规内容示意</td><td>敏感词命中</td><td>2026-11-19 18:40</td><td><span class="tag gray">已驳回</span></td><td><button class="btn sm ghost">查看原因</button></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- 举报工单 -->
+<section class="page" id="reports">
+  <div class="page-head"><div><h2>举报工单</h2><p>证据查看与处置</p></div></div>
+  <div class="rule">FR-08-04 · API-08-08~09 · 工单四态：待处理/处理中/已处理/已驳回；同内容同原因合并并返回原工单 ID（duplicated=true）；处置后通知举报人；违规计数=已处理且 warn/ban 的工单数，满 3 次自动封禁 30 天。</div>
+  <div class="card">
+    <div class="toolbar"><select class="input"><option>状态：待处理</option><option>处理中</option><option>已处理</option><option>已驳回</option></select><button class="btn">查询</button></div>
+    <table><thead><tr><th>工单</th><th>举报人</th><th>目标</th><th>原因</th><th>说明</th><th>证据</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      <tr><td>R-1024</td><td>用户 1001</td><td>用户 1009</td><td>骚扰</td><td>持续发送骚扰消息</td><td>2 张截图</td><td><span class="tag warn">待处理</span></td><td><button class="btn sm" onclick="openDrawer('reportDrawer')">处置</button></td></tr>
+      <tr><td>R-1023</td><td>用户 1003</td><td>动态 M-2078</td><td>色情</td><td>内容违规</td><td>1 张截图</td><td><span class="tag warn">待处理</span></td><td><button class="btn sm">处置</button></td></tr>
+      <tr><td>R-1022</td><td>用户 1006</td><td>用户 1020</td><td>欺诈</td><td>疑似虚假身份</td><td>—</td><td><span class="tag gray">已处理</span></td><td><button class="btn sm ghost">查看</button></td></tr>
+    </tbody></table>
+  </div>
+  <div class="drawer" id="reportDrawer">
+    <h3>工单处置 R-1024 <span class="close" onclick="closeDrawers()">×</span></h3>
+    <div class="kv"><span>举报原因</span><span>骚扰</span></div><div class="kv"><span>目标</span><span>用户 1009（target_type=1）</span></div>
+    <div class="kv"><span>说明</span><span>持续发送骚扰消息</span></div><div class="kv"><span>证据</span><span>截图预览占位（≤3 张）</span></div>
+    <div class="kv"><span>该用户历史违规</span><span>2 次（warn=1, ban=1）</span></div>
+    <div class="mt"><select class="input" style="width:100%"><option>警告 warn</option><option>删除内容 delete</option><option>封禁账号 ban</option><option>禁言 mute</option><option>驳回举报 reject</option></select></div>
+    <div class="mt"><input class="input" placeholder="处置结果（必填，≤200 字）" style="width:100%"></div>
+    <div class="toolbar mt"><input class="input" placeholder="封禁天数（0=永久）" style="width:140px"><input class="input" placeholder="禁言天数" style="width:120px"></div>
+    <div class="toolbar mt"><button class="btn">提交处置</button><button class="btn ghost">跳转用户管理</button></div>
+  </div>
+</section>
+
+<!-- 套餐配置 -->
+<section class="page" id="plans">
+  <div class="page-head"><div><h2>会员套餐配置</h2><p>上架/下架即时生效，权益文案可配置</p></div><button class="btn">新增套餐</button></div>
+  <div class="rule">FR-08-05 · API-08-10~13 · 价格单位分；被订单引用的套餐只能下架不可物理删除；下架后用户端立即不可见；权益统一，套餐仅时长不同。</div>
+  <div class="card">
+    <table><thead><tr><th>ID</th><th>名称</th><th>售价</th><th>原价</th><th>天数</th><th>排序</th><th>权益</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      <tr><td>1</td><td>月卡</td><td>1990 分</td><td>2990 分</td><td>30</td><td>1</td><td>六项统一权益</td><td><span class="tag ok">上架</span></td><td><button class="btn sm ghost">编辑</button> <button class="btn sm gray">下架</button></td></tr>
+      <tr><td>2</td><td>季卡</td><td>4900 分</td><td>7900 分</td><td>90</td><td>2</td><td>六项统一权益</td><td><span class="tag ok">上架</span></td><td><button class="btn sm ghost">编辑</button> <button class="btn sm gray">下架</button></td></tr>
+      <tr><td>3</td><td>年卡</td><td>16800 分</td><td>29900 分</td><td>365</td><td>3</td><td>六项统一权益 · 推荐</td><td><span class="tag ok">上架</span></td><td><button class="btn sm ghost">编辑</button> <button class="btn sm gray">下架</button></td></tr>
+      <tr><td>4</td><td>旧版年卡</td><td>12800 分</td><td>19900 分</td><td>365</td><td>4</td><td>已被订单引用</td><td><span class="tag gray">下架</span></td><td><button class="btn sm ghost">编辑</button> <button class="btn sm gray" disabled>不可删除</button></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- 活动配置 -->
+<section class="page" id="activities">
+  <div class="page-head"><div><h2>线下活动配置</h2><p>活动状态由时间推导，不设上下架字段</p></div><button class="btn">新增活动</button></div>
+  <div class="rule">FR-08-05 / FR-07 · API-08-14~17 · 价格≤0、容量≤0 返回 400；已有报名的活动禁止删除；有报名时修改时间与地点拒绝（P2）；本期无签到状态、无付费活动。</div>
+  <div class="card">
+    <table><thead><tr><th>ID</th><th>标题</th><th>时间</th><th>城市</th><th>容量</th><th>已报名</th><th>费用</th><th>状态</th><th>操作</th></tr></thead><tbody>
+      <tr><td>1</td><td>周末城市单身沙龙</td><td>11-21 14:00 ~ 17:00</td><td>上海 · 徐汇</td><td>40</td><td>36</td><td>免费</td><td><span class="tag ok">进行中</span></td><td><button class="btn sm ghost">编辑</button> <button class="btn sm gray">不可删除</button></td></tr>
+      <tr><td>2</td><td>读书交友下午茶</td><td>11-28 15:00 ~ 17:30</td><td>上海 · 静安</td><td>40</td><td>40</td><td>免费</td><td><span class="tag warn">未开始</span></td><td><button class="btn sm ghost">编辑</button> <button class="btn sm gray">不可删除</button></td></tr>
+      <tr><td>3</td><td>秋日徒步联谊</td><td>10-26 09:00 ~ 16:00</td><td>杭州 · 西湖</td><td>30</td><td>28</td><td>免费</td><td><span class="tag gray">已结束</span></td><td><button class="btn sm ghost">编辑</button> <button class="btn sm gray">删除</button></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- 操作日志 -->
+<section class="page" id="logs">
+  <div class="page-head"><div><h2>操作日志审计</h2><p>仅超管可查看 · 日志不可修改、不可删除</p></div><button class="btn ghost">归档设置</button></div>
+  <div class="rule">FR-08-07 · API-08-19 · 16 类事件（admin_login / verify_view / verify_audit / moment_audit / photo_audit / report_handle / user_ban / user_unban / user_mute / plan_* / activity_*）；敏感材料只记 ID 不记内容；保留 180 天，每日 03:00 归档。</div>
+  <div class="card">
+    <div class="toolbar"><input class="input" placeholder="管理员 ID"><select class="input"><option>类型：全部</option><option>verify_view</option><option>verify_audit</option><option>user_ban</option><option>report_handle</option></select><input class="input" type="date"><button class="btn">查询</button></div>
+    <table><thead><tr><th>时间</th><th>管理员</th><th>类型</th><th>目标对象</th><th>参数摘要</th><th>IP</th></tr></thead><tbody>
+      <tr><td>2026-11-20 10:18</td><td>admin（超管）</td><td><span class="tag info">verify_view</span></td><td>V-1024</td><td>查看认证详情（明文脱敏记录）</td><td>192.168.1.12</td></tr>
+      <tr><td>2026-11-20 10:12</td><td>oper（运营）</td><td><span class="tag">user_ban</span></td><td>用户 1009</td><td>原因：骚扰，封禁 30 天</td><td>192.168.1.18</td></tr>
+      <tr><td>2026-11-20 09:56</td><td>oper（运营）</td><td><span class="tag ok">verify_audit</span></td><td>V-1022</td><td>驳回：材料不清晰</td><td>192.168.1.18</td></tr>
+      <tr><td>2026-11-20 09:40</td><td>admin（超管）</td><td><span class="tag gray">plan_update</span></td><td>套餐 3</td><td>价格 17800 → 16800 分</td><td>192.168.1.12</td></tr>
+      <tr><td>2026-11-20 09:02</td><td>oper（运营）</td><td><span class="tag warn">report_handle</span></td><td>R-1019</td><td>警告，违规计数 +1</td><td>192.168.1.18</td></tr>
+    </tbody></table>
+  </div>
+</section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var meta = {
+    dashboard:["数据统计看板","FR-08-06 · API-08-18 · 指标口径固定，后端计算 verifyPassRate（分母 0 返 0，保留 1 位小数）；范围 ≤90 天；CSV 导出（Q-12）。"],
+    users:["用户管理","FR-08-02 · API-08-02~03 · 封禁即时生效（状态缓存 TTL 60s + 主动 evict）；禁言独立于封禁（mute_end_at）；封禁自己 400、封禁超管 403。"],
+    verifies:["认证审核","FR-08-03 · API-08-04~05/20 · 列表掩码；详情解密写 verify_view 审计；10 秒后自动遮罩；驳回原因必填；通过后立即解锁用户功能。"],
+    photos:["照片审核","FR-08-04 · API-08-21~22 · 未过审仅作者可见；驳回通知作者；驳回主图由剩余第一张已通过照片接替；重复审核 409。"],
+    "moments-audit":["动态审核","FR-08-04 · API-08-06~07 · 先审后发；未过审仅作者可见；敏感词命中转人工；审核动作写审计日志。"],
+    reports:["举报工单","FR-08-04 · API-08-08~09 · 同内容同原因合并工单（duplicated=true）；处置后通知举报人；违规计数满 3 次自动封禁 30 天。"],
+    plans:["会员套餐配置","FR-08-05 · API-08-10~13 · 价格单位分；被订单引用只能下架；下架即时对用户端不可见；权益统一仅时长不同。"],
+    activities:["线下活动配置","FR-08-05 · API-08-14~17 · 状态由时间推导；已有报名禁删；有报名时改时间地点拒绝（P2）；本期仅免费活动、无签到。"],
+    logs:["操作日志审计","FR-08-07 · API-08-19 · 16 类事件；敏感材料只记 ID；仅超管可见；保留 180 天每日 03:00 归档。"],
+    "admin-login":["管理员登录","FR-08-01 · API-08-01 · 独立后台 token（2 小时）；用户 token 不可混用；失败 5 次锁 30 分钟；关键写操作写审计。"]
+  };
+  function show(id){
+    if(id === "admin-login"){
+      document.getElementById("loginPage").classList.add("active");
+      document.getElementById("console").style.display = "none";
+      document.querySelectorAll(".nav-item").forEach(function(b){ b.classList.toggle("active", b.dataset.screen === "admin-login"); });
+      return;
+    }
+    if(!meta[id]) id = "dashboard";
+    document.getElementById("loginPage").classList.remove("active");
+    document.getElementById("console").style.display = "flex";
+    document.querySelectorAll(".page").forEach(function(p){ p.classList.toggle("active", p.id === id); });
+    document.querySelectorAll(".nav-item").forEach(function(b){ b.classList.toggle("active", b.dataset.screen === id); });
+    document.getElementById("crumb").textContent = meta[id][0];
+    closeDrawers();
+    if(location.hash.slice(1) !== id) history.replaceState(null,"","#"+id);
+  }
+  function openDrawer(id){ document.getElementById(id).classList.add("open"); }
+  function closeDrawers(){ document.querySelectorAll(".drawer").forEach(function(d){ d.classList.remove("open"); }); }
+  window.openDrawer = openDrawer; window.closeDrawers = closeDrawers; window.showPage = show;
+  document.querySelectorAll(".nav-item").forEach(function(b){
+    b.addEventListener("click", function(){ show(b.dataset.screen); });
+  });
+  window.addEventListener("hashchange", function(){ show(location.hash.slice(1)); });
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
