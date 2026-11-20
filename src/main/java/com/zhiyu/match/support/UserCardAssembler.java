@@ -1,9 +1,9 @@
 package com.zhiyu.match.support;
 
-import com.zhiyu.match.dto.ProfileDtos.UserCardVO;
 import com.zhiyu.match.entity.User;
 import com.zhiyu.match.entity.UserProfile;
 import com.zhiyu.match.mapper.UserMapper;
+import com.zhiyu.match.vo.UserCardVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

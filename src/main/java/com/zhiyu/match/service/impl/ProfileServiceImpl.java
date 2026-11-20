@@ -5,9 +5,10 @@ import com.zhiyu.match.common.BusinessException;
 import com.zhiyu.match.common.ResultCode;
 import com.zhiyu.match.dto.ProfileDtos.MateConditionRequest;
 import com.zhiyu.match.dto.ProfileDtos.ProfileRequest;
-import com.zhiyu.match.dto.ProfileDtos.ProfileVO;
-import com.zhiyu.match.dto.ProfileDtos.UserCardVO;
 import com.zhiyu.match.dto.ProfileDtos.VerifyRequest;
+import com.zhiyu.match.vo.MateConditionVO;
+import com.zhiyu.match.vo.ProfileVO;
+import com.zhiyu.match.vo.UserCardVO;
 import com.zhiyu.match.entity.Block;
 import com.zhiyu.match.entity.MateCondition;
 import com.zhiyu.match.entity.User;
@@ -60,7 +61,7 @@ public class ProfileServiceImpl implements ProfileService {
         MateCondition condition = conditionMapper.selectOne(Wrappers.<MateCondition>lambdaQuery()
                 .eq(MateCondition::getUserId, userId).last("limit 1"));
 
-        MateConditionRequest conditionVO = condition == null ? null : new MateConditionRequest(
+        MateConditionVO conditionVO = condition == null ? null : new MateConditionVO(
                 condition.getAgeMin(), condition.getAgeMax(), condition.getHeightMin(),
                 condition.getHeightMax(), condition.getEducation(), condition.getCity(),
                 condition.getMaritalStatus());

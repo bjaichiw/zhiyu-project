@@ -2,9 +2,9 @@ package com.zhiyu.match.service;
 
 import com.zhiyu.match.dto.ProfileDtos.MateConditionRequest;
 import com.zhiyu.match.dto.ProfileDtos.ProfileRequest;
-import com.zhiyu.match.dto.ProfileDtos.ProfileVO;
-import com.zhiyu.match.dto.ProfileDtos.UserCardVO;
 import com.zhiyu.match.dto.ProfileDtos.VerifyRequest;
+import com.zhiyu.match.vo.ProfileVO;
+import com.zhiyu.match.vo.UserCardVO;
 
 public interface ProfileService {
 

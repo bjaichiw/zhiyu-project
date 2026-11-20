@@ -1,0 +1,22 @@
+# Maven 构建产物
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Eclipse（如使用）
+.classpath
+.project
+.settings/
+
+# 本地上传文件（zhiyu.upload.path = ./upload）
+upload/
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db

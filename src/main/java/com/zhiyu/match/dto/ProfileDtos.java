@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
-import java.util.List;
 
 /**
  * 资料与认证模块出入参
@@ -65,27 +64,5 @@ public class ProfileDtos {
     }
 
     public record PhotoRequest(@NotBlank(message = "图片地址不能为空") String url) {
-    }
-
-    public record UserCardVO(
-            Long userId,
-            String nickname,
-            Integer gender,
-            Integer age,
-            Integer height,
-            String education,
-            String occupation,
-            String income,
-            String city,
-            Integer maritalStatus,
-            String intro,
-            String avatar,
-            Integer completeness,
-            Boolean verified) {
-    }
-
-    public record ProfileVO(UserCardVO card,
-                            MateConditionRequest condition,
-                            List<String> photos) {
     }
 }

@@ -36,7 +36,4 @@ public class AuthDtos {
             @NotBlank(message = "密码不能为空")
             String password) {
     }
-
-    public record LoginVO(String token, Long userId, String nickname, Integer verifyStatus) {
-    }
 }

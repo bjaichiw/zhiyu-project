@@ -3,8 +3,8 @@ package com.zhiyu.match.service.impl;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.zhiyu.match.common.BusinessException;
 import com.zhiyu.match.common.ResultCode;
+import com.zhiyu.match.dto.AuthDtos;
 import com.zhiyu.match.dto.AuthDtos.LoginRequest;
-import com.zhiyu.match.dto.AuthDtos.LoginVO;
 import com.zhiyu.match.dto.AuthDtos.RegisterRequest;
 import com.zhiyu.match.entity.User;
 import com.zhiyu.match.entity.UserProfile;
@@ -13,6 +13,8 @@ import com.zhiyu.match.mapper.UserProfileMapper;
 import com.zhiyu.match.security.JwtUtil;
 import com.zhiyu.match.service.AuthService;
 import com.zhiyu.match.service.SmsCodeService;
+import com.zhiyu.match.vo.LoginVO;
+import com.zhiyu.match.vo.RegisterVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -31,13 +33,13 @@ public class AuthServiceImpl implements AuthService {
     private final JwtUtil jwtUtil;
 
     @Override
-    public String sendCode(String phone) {
-        return smsCodeService.send(phone);
+    public String sendCode(AuthDtos.SendCodeRequest request) {
+        return smsCodeService.send(request.phone());
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public LoginVO register(RegisterRequest request) {
+    public RegisterVO register(RegisterRequest request) {
         smsCodeService.verify(request.phone(), request.code());
 
         Long count = userMapper.selectCount(Wrappers.<User>lambdaQuery()
@@ -58,7 +60,7 @@ public class AuthServiceImpl implements AuthService {
         userMapper.insert(user);
 
         String token = jwtUtil.createToken(user.getId(), user.getPhone());
-        return new LoginVO(token, user.getId(), null, 0);
+        return new RegisterVO(token, user.getId(), null, 0);
     }
 
     @Override
@@ -80,6 +82,7 @@ public class AuthServiceImpl implements AuthService {
         String token = jwtUtil.createToken(user.getId(), user.getPhone());
         return new LoginVO(token, user.getId(),
                 profile == null ? null : profile.getNickname(),
-                user.getVerifyStatus());
+                user.getVerifyStatus(),
+                profile == null ? 0 : profile.getCompleteness());
     }
 }

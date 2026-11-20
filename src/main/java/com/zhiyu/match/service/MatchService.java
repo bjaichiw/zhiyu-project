@@ -1,9 +1,9 @@
 package com.zhiyu.match.service;
 
 import com.zhiyu.match.common.PageResult;
-import com.zhiyu.match.dto.MatchDtos.LikeVO;
 import com.zhiyu.match.dto.MatchDtos.RecommendQuery;
-import com.zhiyu.match.dto.ProfileDtos.UserCardVO;
+import com.zhiyu.match.vo.LikeVO;
+import com.zhiyu.match.vo.UserCardVO;
 
 import java.util.List;
 

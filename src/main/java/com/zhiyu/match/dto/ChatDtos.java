@@ -4,8 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import java.time.LocalDateTime;
-
 /**
  * 沟通模块出入参
  */
@@ -32,23 +30,5 @@ public class ChatDtos {
     }
 
     public record BlockRequest(@NotNull(message = "目标用户不能为空") Long targetUserId) {
-    }
-
-    public record ConversationVO(Long conversationId,
-                                 Long otherUserId,
-                                 String otherNickname,
-                                 String otherAvatar,
-                                 String lastMessage,
-                                 LocalDateTime lastTime,
-                                 Long unreadCount) {
-    }
-
-    public record MessageVO(Long id,
-                            Long conversationId,
-                            Long fromUserId,
-                            Integer type,
-                            String content,
-                            Integer isRead,
-                            LocalDateTime createdAt) {
     }
 }

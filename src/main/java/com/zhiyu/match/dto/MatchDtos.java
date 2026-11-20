@@ -28,7 +28,4 @@ public class MatchDtos {
             return size < 1 ? 10 : Math.min(size, 50);
         }
     }
-
-    public record LikeVO(boolean liked, boolean matched, Long matchUserId, String tip) {
-    }
 }
